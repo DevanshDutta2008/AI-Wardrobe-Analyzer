@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# A new push stops the build of the older one.
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     # The Intel Macs usually have a shorter queue than macos-26.
@@ -20,8 +25,9 @@ jobs:
 
       - name: Create the Xcode project
         run: |
-          brew install xcodegen
-          xcodegen generate
+          curl -fsSL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q xcodegen.zip -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
 
       - name: Build the app
         run: |
