@@ -1,0 +1,52 @@
+name: Build iPhone app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the wardrobe logic
+        run: swift test --package-path Core
+
+      - name: Create the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Almirah.xcodeproj -scheme Almirah \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee build.log | grep -E "error:|warning:|BUILD"
+
+      - name: Pack the app for Appetize
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -qr "$GITHUB_WORKSPACE/Almirah-simulator.zip" Almirah.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-for-appetize
+          path: Almirah-simulator.zip
+
+      - name: Take screenshots
+        run: bash scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Almirah.app screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: warn

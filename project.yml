@@ -1,0 +1,35 @@
+# XcodeGen turns this file into an Xcode project (Almirah.xcodeproj).
+name: Almirah
+options:
+  bundleIdPrefix: com.devanshdutta
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  AlmirahCore:
+    path: Core
+targets:
+  Almirah:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: AlmirahCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.devanshdutta.almirah
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Almirah
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+schemes:
+  Almirah:
+    build:
+      targets:
+        Almirah: all
